@@ -1,3 +1,4 @@
+import ClaudeUsageKit
 import AppKit
 
 /// Renders the ring plus a two-line "percent over reset time" title as a single composited
@@ -20,7 +21,7 @@ enum StackedUsageRenderer {
     }()
 
     static func image(percent: Double, resetsAt: Date?, showRing: Bool) -> NSImage {
-        let topText = "\(Int(percent.rounded()))%"
+        let topText = "\(UsageFormatting.wholePercent(percent))%"
         let bottomText = resetsAt.map { shortTimeFormatter.string(from: $0) } ?? "—"
 
         let topAttrs: [NSAttributedString.Key: Any] = [.font: topFont, .foregroundColor: NSColor.white]

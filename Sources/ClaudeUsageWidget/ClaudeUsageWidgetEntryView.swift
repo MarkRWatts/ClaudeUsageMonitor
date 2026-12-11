@@ -25,7 +25,7 @@ struct ClaudeUsageWidgetEntryView: View {
     }
 
     private var inlineText: String {
-        entry.isSignedIn ? "Claude \(Int(entry.fiveHourPercent.rounded()))%" : "Claude: Sign in"
+        entry.isSignedIn ? "Claude \(UsageFormatting.wholePercent(entry.fiveHourPercent))%" : "Claude: Sign in"
     }
 }
 
@@ -52,7 +52,7 @@ private struct SmallUsageView: View {
         VStack(spacing: 6) {
             ZStack {
                 UsageRing(percent: entry.fiveHourPercent)
-                Text("\(Int(entry.fiveHourPercent.rounded()))%")
+                Text("\(UsageFormatting.wholePercent(entry.fiveHourPercent))%")
                     .font(.system(size: 18, weight: .bold))
             }
             .frame(width: 56, height: 56)
@@ -74,7 +74,7 @@ private struct MediumUsageView: View {
             ZStack {
                 UsageRing(percent: entry.fiveHourPercent, lineWidth: 7)
                 VStack(spacing: 0) {
-                    Text("\(Int(entry.fiveHourPercent.rounded()))%")
+                    Text("\(UsageFormatting.wholePercent(entry.fiveHourPercent))%")
                         .font(.system(size: 16, weight: .bold))
                     Text("5h")
                         .font(.system(size: 9))
@@ -113,7 +113,7 @@ private struct MiniBarRow: View {
             HStack {
                 Text(title).font(.caption2)
                 Spacer()
-                Text("\(Int(percent.rounded()))%").font(.caption2).foregroundStyle(.secondary)
+                Text("\(UsageFormatting.wholePercent(percent))%").font(.caption2).foregroundStyle(.secondary)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -134,7 +134,7 @@ private struct CircularUsageView: View {
         Gauge(value: min(max(entry.fiveHourPercent, 0), 100), in: 0...100) {
             Text("5h")
         } currentValueLabel: {
-            Text("\(Int(entry.fiveHourPercent.rounded()))")
+            Text("\(UsageFormatting.wholePercent(entry.fiveHourPercent))")
         }
         .gaugeStyle(.accessoryCircular)
     }
@@ -146,7 +146,7 @@ private struct RectangularUsageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if entry.isSignedIn {
-                Text("5-Hour: \(Int(entry.fiveHourPercent.rounded()))%")
+                Text("5-Hour: \(UsageFormatting.wholePercent(entry.fiveHourPercent))%")
                     .font(.headline)
                 Text(UsageFormatting.resetsSubtitle(entry.fiveHourResetsAt))
                     .font(.caption2)

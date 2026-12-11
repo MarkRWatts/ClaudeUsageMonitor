@@ -8,7 +8,8 @@ final class SettingsWindowController {
     func show(
         store: UsageStore, updater: MacUpdater, credential: StoredCredential?,
         onSignOut: @escaping () -> Void, onQuit: @escaping () -> Void,
-        onOpenHistory: @escaping () -> Void
+        onOpenHistory: @escaping () -> Void, onConnectConsole: @escaping () -> Void,
+        onDisconnectConsole: @escaping () -> Void
     ) {
         let window: NSWindow
         if let existing = self.window {
@@ -40,7 +41,9 @@ final class SettingsWindowController {
                 onClose: { [weak self] in
                     self?.window?.close()
                 },
-                onOpenHistory: onOpenHistory))
+                onOpenHistory: onOpenHistory,
+                onConnectConsole: onConnectConsole,
+                onDisconnectConsole: onDisconnectConsole))
 
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)

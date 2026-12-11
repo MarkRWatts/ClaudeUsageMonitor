@@ -85,7 +85,7 @@ public struct HistoryEpochGroup: Identifiable {
             parts.append(range)
         }
         if let averagePeak {
-            parts.append("\(Int(averagePeak.rounded()))% average peak")
+            parts.append("\(UsageFormatting.wholePercent(averagePeak))% average peak")
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

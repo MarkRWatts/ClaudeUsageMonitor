@@ -26,15 +26,28 @@ struct UsageDashboardView: View {
                     title: "5-Hour Session",
                     percent: store.fiveHourPercent,
                     subtitle: UsageFormatting.resetsSubtitle(store.fiveHourResetsAt))
-                UsageBarRow(
-                    title: "Weekly (All Models)",
-                    percent: store.sevenDayPercent,
-                    subtitle: UsageFormatting.resetsSubtitle(store.sevenDayResetsAt))
+                VStack(alignment: .leading, spacing: 8) {
+                    UsageBarRow(
+                        title: "Weekly (All Models)",
+                        percent: store.sevenDayPercent,
+                        subtitle: UsageFormatting.resetsSubtitle(store.sevenDayResetsAt))
+                    ForEach(store.weeklyBreakdown) { item in
+                        UsageSubRow(title: item.name, percent: item.percentOfLimit)
+                    }
+                }
                 if let fablePercent = store.fableWeeklyPercent {
                     UsageBarRow(
                         title: "Weekly (Fable)",
                         percent: fablePercent,
-                        subtitle: UsageFormatting.resetsSubtitle(store.fableWeeklyResetsAt))
+                        subtitle: UsageFormatting.fableSubtitle(
+                            allowancePercent: store.fableAllowancePercent,
+                            resetsAt: store.fableWeeklyResetsAt))
+                }
+                if let limitResets = store.limitResets {
+                    // Display only: spending a reset is done on claude.ai.
+                    LabeledContent("Limit Resets") {
+                        Text(UsageFormatting.limitResetsSubtitle(limitResets))
+                    }
                 }
                 UsageBarRow(
                     title: "Usage Credits",
@@ -43,8 +56,13 @@ struct UsageDashboardView: View {
             } header: {
                 Text("Current Limits")
             } footer: {
-                if let lastUpdated = store.lastUpdated {
-                    Text("Updated \(lastUpdated, style: .relative) ago")
+                VStack(alignment: .leading, spacing: 4) {
+                    if let paceTitle = store.paceTitle {
+                        Text(paceTitle)
+                    }
+                    if let lastUpdated = store.lastUpdated {
+                        Text("Updated \(lastUpdated, style: .relative) ago")
+                    }
                 }
             }
 

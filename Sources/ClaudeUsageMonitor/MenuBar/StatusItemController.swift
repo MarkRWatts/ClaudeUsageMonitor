@@ -66,10 +66,10 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             button.attributedTitle = NSAttributedString(string: "")
         case .ringAndPercent:
             button.image = UsageRingRenderer.image(percent: currentPercent)
-            button.attributedTitle = NSAttributedString(string: "\(Int(currentPercent.rounded()))%")
+            button.attributedTitle = NSAttributedString(string: "\(UsageFormatting.wholePercent(currentPercent))%")
         case .percentOnly:
             button.image = nil
-            button.attributedTitle = NSAttributedString(string: "\(Int(currentPercent.rounded()))%")
+            button.attributedTitle = NSAttributedString(string: "\(UsageFormatting.wholePercent(currentPercent))%")
         case .percentStackedOverReset:
             button.image = StackedUsageRenderer.image(
                 percent: currentPercent, resetsAt: currentResetsAt, showRing: true)

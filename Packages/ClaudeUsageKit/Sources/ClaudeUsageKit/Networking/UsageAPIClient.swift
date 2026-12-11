@@ -9,7 +9,7 @@ public enum UsageAPIError: Error {
 public enum UsageAPIClient {
     private static let baseURL = URL(string: "https://claude.ai/api")!
 
-    private static var jsonDecoder: JSONDecoder = {
+    static var jsonDecoder: JSONDecoder = {
         let decoder = JSONDecoder()
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -28,8 +28,14 @@ public enum UsageAPIClient {
         return decoder
     }()
 
-    private static func request(path: String, cookieHeader: String) -> URLRequest {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+    /// `base` is claude.ai's API unless given; ConsoleAPIClient passes platform.claude.com's.
+    static func request(
+        path: String, query: [URLQueryItem] = [], cookieHeader: String, base: URL? = nil
+    ) -> URLRequest {
+        var components = URLComponents(
+            url: (base ?? baseURL).appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if !query.isEmpty { components.queryItems = query }
+        var request = URLRequest(url: components.url!)
         request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         // The default 60s timeout can outlast the widget extension's background execution
@@ -39,7 +45,7 @@ public enum UsageAPIClient {
         return request
     }
 
-    private static func send(_ request: URLRequest) async throws -> Data {
+    static func send(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw UsageAPIError.unexpectedStatus(-1)
@@ -49,9 +55,8 @@ public enum UsageAPIClient {
             throw UsageAPIError.unauthorized
         }
         guard (200..<300).contains(http.statusCode) else {
-            DebugLog.write(
-                "\(request.url?.path ?? "") -> \(http.statusCode), body: \(String(data: data.prefix(500), encoding: .utf8) ?? "<binary>")"
-            )
+            // Status only: bodies of these endpoints (billing among them) stay out of the log.
+            DebugLog.write("\(request.url?.path ?? "") -> \(http.statusCode)")
             throw UsageAPIError.unexpectedStatus(http.statusCode)
         }
         return data
@@ -68,6 +73,12 @@ public enum UsageAPIClient {
         let data = try await send(
             request(
                 path: "organizations/\(credential.organizationId)/usage",
+                // As claude.ai's Usage page asks: `pace` adds the on-track headline and
+                // `cedar_ember` the limit resets; both are null without them.
+                query: [
+                    URLQueryItem(name: "pace", value: "1"),
+                    URLQueryItem(name: "cedar_ember", value: "1"),
+                ],
                 cookieHeader: credential.cookieHeader))
         do {
             return try jsonDecoder.decode(UsageResponse.self, from: data)
