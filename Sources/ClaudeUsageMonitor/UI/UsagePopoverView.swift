@@ -72,6 +72,10 @@ struct UsagePopoverView: View {
                 percent: store.spendPercent,
                 subtitle: "\(store.spendUsedFormatted) of \(store.spendLimitFormatted)")
 
+            ForEach(store.promotionalCredits) { credit in
+                PromotionalCreditRow(credit: credit)
+            }
+
             if let lastUpdated = store.lastUpdated {
                 Text("Updated \(lastUpdated, style: .relative) ago")
                     .font(.system(size: 9))

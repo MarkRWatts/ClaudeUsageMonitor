@@ -34,6 +34,13 @@ public enum UsageFormatting {
         return "\(count) · \(verb) \(expiresAt.formatted(date: .abbreviated, time: .omitted))"
     }
 
+    /// "$84.29 left of $100.00 · expires 23 Dec 2026"
+    public static func promotionalCreditSubtitle(_ credit: PromotionalCredit) -> String {
+        let amounts = "\(credit.remainingFormatted) left of \(credit.grantedFormatted)"
+        guard let expiresAt = credit.expiresAt else { return amounts }
+        return "\(amounts) · expires \(expiresAt.formatted(date: .abbreviated, time: .omitted))"
+    }
+
     public static func resetsSubtitle(_ date: Date?) -> String {
         guard let date else { return "—" }
         let formatter = DateFormatter()

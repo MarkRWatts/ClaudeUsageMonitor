@@ -31,6 +31,10 @@ public final class UsageStore: ObservableObject {
     @Published public var paceTitle: String?
     /// `nil` when the account has no limit resets left.
     @Published public var limitResets: LimitResetSummary?
+    /// Promotional API credits from the Claude Console; empty when it isn't connected.
+    @Published public var promotionalCredits: [PromotionalCredit] = []
+    /// The Console's API organization, while the Console is connected.
+    @Published public var consoleOrganizationName: String?
     @Published public var spendPercent: Double = 0
     @Published public var spendUsedFormatted: String = "—"
     @Published public var spendLimitFormatted: String = "—"
@@ -78,6 +82,8 @@ public final class UsageStore: ObservableObject {
         weeklyBreakdown = []
         paceTitle = nil
         limitResets = nil
+        promotionalCredits = []
+        consoleOrganizationName = nil
         spendPercent = 0
         spendUsedFormatted = "—"
         spendLimitFormatted = "—"

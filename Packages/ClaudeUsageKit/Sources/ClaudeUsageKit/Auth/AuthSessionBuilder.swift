@@ -23,4 +23,21 @@ public enum AuthSessionBuilder {
             organizationName: organization.name,
             loggedInAt: Date())
     }
+
+    /// The same, for the Claude Console (platform.claude.com): its cookies are on claude.com,
+    /// not claude.ai, and the organization wanted is the API one.
+    public static func consoleCredential(fromCookies cookies: [HTTPCookie]) async throws
+        -> StoredCredential
+    {
+        let consoleCookies = cookies.filter { $0.domain.hasSuffix("claude.com") }
+        guard !consoleCookies.isEmpty else { throw BuildError.noSessionCookies }
+
+        let cookieHeader = consoleCookies.map { "\($0.name)=\($0.value)" }.joined(separator: "; ")
+        let organization = try await ConsoleAPIClient.fetchAPIOrganization(cookieHeader: cookieHeader)
+        return StoredCredential(
+            cookieHeader: cookieHeader,
+            organizationId: organization.uuid,
+            organizationName: organization.name,
+            loggedInAt: Date())
+    }
 }

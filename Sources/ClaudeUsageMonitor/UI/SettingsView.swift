@@ -12,6 +12,8 @@ struct SettingsView: View {
     let onQuit: () -> Void
     let onClose: () -> Void
     let onOpenHistory: () -> Void
+    let onConnectConsole: () -> Void
+    let onDisconnectConsole: () -> Void
 
     @State private var launchAtLogin: Bool = SMAppService.mainApp.status == .enabled
     @State private var launchAtLoginError: String?
@@ -64,6 +66,41 @@ struct SettingsView: View {
                         percent: store.spendPercent,
                         subtitle: "\(store.spendUsedFormatted) of \(store.spendLimitFormatted)")
                 }
+                .padding(.vertical, 4)
+            }
+
+            GroupBox("API Credits (Claude Console)") {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let consoleOrganization = store.consoleOrganizationName {
+                        ForEach(store.promotionalCredits) { credit in
+                            PromotionalCreditRow(credit: credit)
+                        }
+                        if store.promotionalCredits.isEmpty {
+                            Text("No promotional credits on this organization.")
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                        }
+                        HStack {
+                            Text(consoleOrganization)
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            Button("Disconnect", action: onDisconnectConsole)
+                        }
+                    } else {
+                        Text(
+                            "Shows your API organization's promotional credits, such as the "
+                                + "API credit that comes with a Max plan. Needs its own sign-in "
+                                + "at platform.claude.com.")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Connect Claude Console…", action: onConnectConsole)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 4)
             }
 

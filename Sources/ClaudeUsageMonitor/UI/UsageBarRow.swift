@@ -106,3 +106,16 @@ struct LimitResetsRow: View {
         }
     }
 }
+
+/// A Console promotional credit: "API credit (Max)", the bar filling as it's spent, and
+/// "$84.29 left of $100.00 · expires 23 Dec 2026".
+struct PromotionalCreditRow: View {
+    let credit: PromotionalCredit
+
+    var body: some View {
+        UsageBarRow(
+            title: credit.name,
+            percent: credit.usedPercent,
+            subtitle: UsageFormatting.promotionalCreditSubtitle(credit))
+    }
+}

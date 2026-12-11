@@ -9,7 +9,7 @@ public enum UsageAPIError: Error {
 public enum UsageAPIClient {
     private static let baseURL = URL(string: "https://claude.ai/api")!
 
-    private static var jsonDecoder: JSONDecoder = {
+    static var jsonDecoder: JSONDecoder = {
         let decoder = JSONDecoder()
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -28,11 +28,12 @@ public enum UsageAPIClient {
         return decoder
     }()
 
-    private static func request(
-        path: String, query: [URLQueryItem] = [], cookieHeader: String
+    /// `base` is claude.ai's API unless given; ConsoleAPIClient passes platform.claude.com's.
+    static func request(
+        path: String, query: [URLQueryItem] = [], cookieHeader: String, base: URL? = nil
     ) -> URLRequest {
         var components = URLComponents(
-            url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+            url: (base ?? baseURL).appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty { components.queryItems = query }
         var request = URLRequest(url: components.url!)
         request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
@@ -44,7 +45,7 @@ public enum UsageAPIClient {
         return request
     }
 
-    private static func send(_ request: URLRequest) async throws -> Data {
+    static func send(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw UsageAPIError.unexpectedStatus(-1)
