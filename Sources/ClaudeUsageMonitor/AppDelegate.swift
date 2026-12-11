@@ -96,13 +96,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Signs out of claude.ai and disconnects the Console as well, so whoever signs in next
     /// doesn't see the previous account's API credits.
+    ///
+    /// Both Keychain credentials are cleared at once, before anything asynchronous, so neither
+    /// depends on the other's web-data purge calling back. The purges then run side by side,
+    /// and the login window comes up once both are done.
     private func signOut() {
         stopForegroundPolling()
+        CredentialStore.clear()
+        ConsoleCredentialStore.clear()
         store.reset()
-        consoleLoginController.logout { [weak self] in
-            self?.loginController.logout {
-                Task { await self?.ensureAuthenticatedAndRefresh() }
-            }
+
+        let purges = DispatchGroup()
+        purges.enter()
+        loginController.logout { purges.leave() }
+        purges.enter()
+        consoleLoginController.logout { purges.leave() }
+        purges.notify(queue: .main) { [weak self] in
+            Task { await self?.ensureAuthenticatedAndRefresh() }
         }
     }
 
