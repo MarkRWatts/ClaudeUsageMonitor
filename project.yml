@@ -58,7 +58,7 @@ targets:
         # The shared updates.markrwatts.com key (MediaVault's): its private half is the
         # default Sparkle key in the login Keychain. Empty means "doesn't update itself".
         SPARKLE_PUBLIC_ED_KEY: "ePLGBxBASuNMkz8OJRaiIkc4uyFMYlh6C8UEclghumo="
-        MARKETING_VERSION: "2.3"
+        MARKETING_VERSION: "2.4"
         # Debug builds stay at 1 (and don't update). scripts/developer-id-mac.sh passes
         # the time as yyyyMMddHHmm, which Sparkle compares, so each release is newer.
         CURRENT_PROJECT_VERSION: "1"
