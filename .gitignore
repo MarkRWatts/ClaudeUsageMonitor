@@ -8,3 +8,6 @@ Packages/*/.swiftpm/
 
 # Local build output.
 build/
+
+# Local release credentials (scripts/release.sh).
+scripts/release.env

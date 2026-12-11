@@ -6,8 +6,9 @@ final class SettingsWindowController {
     private var window: NSWindow?
 
     func show(
-        store: UsageStore, credential: StoredCredential?, onSignOut: @escaping () -> Void,
-        onQuit: @escaping () -> Void, onOpenHistory: @escaping () -> Void
+        store: UsageStore, updateController: UpdateController, credential: StoredCredential?,
+        onSignOut: @escaping () -> Void, onQuit: @escaping () -> Void,
+        onOpenHistory: @escaping () -> Void
     ) {
         let window: NSWindow
         if let existing = self.window {
@@ -27,6 +28,7 @@ final class SettingsWindowController {
         window.contentView = NSHostingView(
             rootView: SettingsView(
                 store: store,
+                updateController: updateController,
                 organizationName: credential?.organizationName ?? "Not signed in",
                 organizationId: credential?.organizationId ?? "—",
                 loggedInAt: credential?.loggedInAt,

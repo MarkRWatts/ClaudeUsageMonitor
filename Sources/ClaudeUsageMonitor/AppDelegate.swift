@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let loginController = LoginWindowController()
     private let settingsWindowController = SettingsWindowController()
     private let historyWindowController = HistoryWindowController()
+    private let updateController = UpdateController()
     private var statusItemController: StatusItemController?
 
     private var foregroundTimer: Timer?
@@ -66,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func openSettings() {
         settingsWindowController.show(
             store: store,
+            updateController: updateController,
             credential: CredentialStore.load(),
             onSignOut: { [weak self] in
                 self?.signOut()
