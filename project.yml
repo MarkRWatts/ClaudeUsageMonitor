@@ -35,7 +35,7 @@ targets:
         LSUIElement: true
         CFBundleName: ClaudeUsageMonitor
         CFBundleDisplayName: Claude Usage Monitor
-        CFBundleShortVersionString: "2.1"
+        CFBundleShortVersionString: "2.2"
         CFBundleVersion: "1"
         NSHumanReadableCopyright: ""
         # Sparkle: the appcast is uploaded as an asset of each GitHub release, so this URL
