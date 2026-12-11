@@ -54,7 +54,7 @@ struct WhatsNewSheet: View {
     enum Block { case bullet(String), paragraph(String) }
 
     /// `<li>` → a bullet, `<p>` → a paragraph; anything else in the
-    /// fragment is only its text. Entities decoded by AppKit's own parser.
+    /// fragment is only its text.
     static func blocks(fromHTML html: String) -> [Block] {
         // #/…/#: a bare /regex/ literal needs -enable-bare-slash-regex under Swift 5.
         let pattern = #/<(li|p)>(.*?)<\/\1>/#.dotMatchesNewlines()
@@ -65,14 +65,23 @@ struct WhatsNewSheet: View {
         return blocks.isEmpty ? [.paragraph(plainText(html))] : blocks
     }
 
+    /// The fragment's text: tags dropped, entities decoded by hand. Not through
+    /// NSAttributedString's HTML importer, which runs WebKit (and can fetch remote
+    /// resources) on notes that come from the appcast, which isn't signed; only the
+    /// zip is. release-mac-update.sh writes nothing but html.escape'd text, so
+    /// these few entities are all a genuine note contains.
     private static func plainText(_ html: String) -> String {
-        guard let data = html.data(using: .utf8),
-              let attributed = try? NSAttributedString(
-                data: data,
-                options: [.documentType: NSAttributedString.DocumentType.html, .characterEncoding: String.Encoding.utf8.rawValue],
-                documentAttributes: nil
-              ) else { return html }
-        return attributed.string.trimmingCharacters(in: .whitespacesAndNewlines)
+        var text = html.replacing(#/<[^>]*>/#, with: "")
+        text = text.replacing(#/&#(x[0-9A-Fa-f]+|[0-9]+);/#) { match in
+            let code = String(match.output.1)
+            let value = code.hasPrefix("x") ? UInt32(code.dropFirst(), radix: 16) : UInt32(code)
+            return value.flatMap(Unicode.Scalar.init).map { String(Character($0)) } ?? ""
+        }
+        for (entity, character) in [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&nbsp;", " ")] {
+            text = text.replacingOccurrences(of: entity, with: character)
+        }
+        text = text.replacingOccurrences(of: "&amp;", with: "&")    // last, so "&amp;lt;" stays "&lt;"
+        return String(text.prefix(2_000)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
