@@ -54,7 +54,10 @@ git diff --quiet HEAD -- || die "working tree has uncommitted changes; commit be
 [ -z "$(git status --porcelain --untracked-files=normal)" ] \
   || die "working tree has untracked files; commit or remove them before releasing"
 
-security find-identity -v -p codesigning | grep -q "Developer ID Application" \
+# Capture before matching: under pipefail, `cmd | grep -q` can fail when grep exits on the
+# first match and the producer dies of SIGPIPE.
+IDENTITIES=$(security find-identity -v -p codesigning)
+grep -q "Developer ID Application" <<<"$IDENTITIES" \
   || die "no Developer ID Application certificate in the keychain"
 
 if [ -n "$NOTES" ] && [ ! -f "$NOTES" ]; then die "notes file not found: $NOTES"; fi
@@ -108,7 +111,8 @@ fi
 
 step "Verifying signature"
 codesign --verify --deep --strict --verbose=2 "$APP"
-codesign -dv "$APP" 2>&1 | grep -q "Authority=Developer ID Application" \
+SIGNATURE=$(codesign -dv --verbose=2 "$APP" 2>&1)
+grep -q "Authority=Developer ID Application" <<<"$SIGNATURE" \
   || die "app is not signed with a Developer ID Application certificate"
 
 # --- Notarise ---------------------------------------------------------------------------
