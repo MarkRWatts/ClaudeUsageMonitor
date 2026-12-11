@@ -55,9 +55,8 @@ public enum UsageAPIClient {
             throw UsageAPIError.unauthorized
         }
         guard (200..<300).contains(http.statusCode) else {
-            DebugLog.write(
-                "\(request.url?.path ?? "") -> \(http.statusCode), body: \(String(data: data.prefix(500), encoding: .utf8) ?? "<binary>")"
-            )
+            // Status only: bodies of these endpoints (billing among them) stay out of the log.
+            DebugLog.write("\(request.url?.path ?? "") -> \(http.statusCode)")
             throw UsageAPIError.unexpectedStatus(http.statusCode)
         }
         return data

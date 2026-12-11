@@ -94,11 +94,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             })
     }
 
+    /// Signs out of claude.ai and disconnects the Console as well, so whoever signs in next
+    /// doesn't see the previous account's API credits.
     private func signOut() {
         stopForegroundPolling()
         store.reset()
-        loginController.logout { [weak self] in
-            Task { await self?.ensureAuthenticatedAndRefresh() }
+        consoleLoginController.logout { [weak self] in
+            self?.loginController.logout {
+                Task { await self?.ensureAuthenticatedAndRefresh() }
+            }
         }
     }
 
