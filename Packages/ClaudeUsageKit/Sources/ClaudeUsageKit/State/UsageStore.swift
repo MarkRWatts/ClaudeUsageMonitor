@@ -48,14 +48,16 @@ public final class UsageStore: ObservableObject {
         fableWeeklyResetsAt = response.fableWeekly?.resetsAt
         fableAllowancePercent = response.fableAllowancePercentOfWeekly
         weeklyBreakdown = (response.weeklyBreakdown?.rows ?? []).compactMap { row in
-            guard let name = row.displayName, let percent = row.percentOfLimit else { return nil }
+            guard let name = row.displayName, let percent = row.percentOfLimit, percent.isFinite
+            else { return nil }
             // claude.ai leaves out a catch-all "Other" row that has nothing in it.
             if row.key == "other" && percent == 0 { return nil }
             return WeeklyBreakdownItem(id: row.key ?? name, name: name, percentOfLimit: percent)
         }
         paceTitle = response.pace?.notice?.title
         let grants = (response.limitResets?.grants ?? []).filter { ($0.resetsLeft ?? 0) > 0 }
-        let available = grants.reduce(0) { $0 + ($1.resetsLeft ?? 0) }
+        // Each grant's count bounded, so a nonsense value can't overflow the sum (a trap).
+        let available = grants.reduce(0) { $0 + min($1.resetsLeft ?? 0, 1_000) }
         limitResets = available > 0
             ? LimitResetSummary(available: available, expiresAt: grants.compactMap(\.endsAt).min())
             : nil

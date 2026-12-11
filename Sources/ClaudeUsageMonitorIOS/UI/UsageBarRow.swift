@@ -1,3 +1,4 @@
+import ClaudeUsageKit
 import SwiftUI
 
 struct UsageBarRow: View {
@@ -10,7 +11,7 @@ struct UsageBarRow: View {
             HStack {
                 Text(title).font(.system(size: 15, weight: .semibold))
                 Spacer()
-                Text("\(Int(percent.rounded()))%")
+                Text("\(UsageFormatting.wholePercent(percent))%")
                     .font(.system(size: 15))
                     .foregroundColor(.secondary)
             }
@@ -61,7 +62,7 @@ struct UsageSubRow: View {
                 }
             }
             .frame(height: 5)
-            Text("\(Int(percent.rounded()))%")
+            Text("\(UsageFormatting.wholePercent(percent))%")
                 .font(.system(size: 14))
                 .foregroundStyle(.secondary)
                 .frame(width: 40, alignment: .trailing)

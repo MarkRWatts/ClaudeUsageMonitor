@@ -11,7 +11,7 @@ struct UsageBarRow: View {
             HStack {
                 Text(title).font(.system(size: 12, weight: .semibold))
                 Spacer()
-                Text("\(Int(percent.rounded()))%")
+                Text("\(UsageFormatting.wholePercent(percent))%")
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
             }
@@ -61,7 +61,7 @@ struct UsageSubRow: View {
                 }
             }
             .frame(height: 4)
-            Text("\(Int(percent.rounded()))%")
+            Text("\(UsageFormatting.wholePercent(percent))%")
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
                 .frame(width: 32, alignment: .trailing)

@@ -11,10 +11,18 @@ public enum UsageFormatting {
         return first == last ? first : "\(first) – \(last)"
     }
 
+    /// A percentage as a whole number for display. `Int(Double)` traps on a value that's
+    /// infinite, NaN or out of Int's range, and these come from an undocumented endpoint, so
+    /// clamp first. Over 100 stays visible (being past a limit is real); nonsense becomes 0.
+    public static func wholePercent(_ value: Double) -> Int {
+        guard value.isFinite else { return 0 }
+        return Int(min(max(value, -1_000), 1_000).rounded())
+    }
+
     /// "Up to 50% of your weekly limit · Resets Mon at 10:00 PM", as claude.ai words Fable's row.
     public static func fableSubtitle(allowancePercent: Double?, resetsAt: Date?) -> String {
         guard let allowancePercent else { return resetsSubtitle(resetsAt) }
-        return "Up to \(Int(allowancePercent.rounded()))% of your weekly limit · "
+        return "Up to \(wholePercent(allowancePercent))% of your weekly limit · "
             + resetsSubtitle(resetsAt)
     }
 
