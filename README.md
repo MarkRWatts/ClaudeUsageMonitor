@@ -89,6 +89,36 @@ The built `.app` will be under Xcode's DerivedData; copy it to `/Applications` f
 permanent install (also avoids the ad-hoc code-signature changing — and Keychain re-prompting —
 on every rebuild).
 
+The macOS app requires macOS 13 Ventura or later.
+
+**Releasing the macOS app (Developer ID, notarised, Sparkle updates):**
+
+Installed copies check for updates daily with [Sparkle](https://sparkle-project.org) (and on
+demand from Settings → Check Now…). The feed is `appcast.xml` attached to the latest GitHub
+release. `scripts/release.sh` does the rest:
+
+```bash
+scripts/release.sh --notes notes.md            # build, sign, notarise, staple, appcast
+scripts/release.sh --notes notes.md --publish  # ...and create the GitHub release
+```
+
+One-time setup:
+
+1. A **Developer ID Application** certificate in your login Keychain.
+2. An App Store Connect API key (Users and Access → Integrations → Keys) saved as
+   `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`, and `scripts/release.env` filled in
+   from `scripts/release.env.example`. That file is gitignored.
+3. Sparkle's EdDSA key pair: after one build, run
+   `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys`. It stores the private key in
+   your login Keychain and prints the public key; paste that into `SUPublicEDKey` in
+   `project.yml`. Back up the private key (`generate_keys -x <file>`): without it no update can
+   be signed for copies already installed.
+
+Before each release, bump `CFBundleShortVersionString` in `project.yml` and commit. The script
+refuses to run with uncommitted changes. `CFBundleVersion` is stamped at build time with the git
+commit count, so it only ever goes up, which is what Sparkle compares. The short hash is kept in a
+separate `GitRevision` key and shown in Settings.
+
 **iOS app + widget:**
 
 Open `ClaudeUsageMonitor.xcodeproj` in Xcode, select the `ClaudeUsageMonitorIOS` scheme, and
