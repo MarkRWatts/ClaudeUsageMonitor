@@ -4,7 +4,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var store: UsageStore
-    @ObservedObject var updateController: UpdateController
+    @ObservedObject var updater: MacUpdater
     let organizationName: String
     let organizationId: String
     let loggedInAt: Date?
@@ -82,18 +82,7 @@ struct SettingsView: View {
                     .foregroundColor(.red)
             }
 
-            HStack {
-                Toggle(
-                    "Check for Updates Automatically",
-                    isOn: Binding(
-                        get: { updateController.automaticallyChecksForUpdates },
-                        set: { updateController.automaticallyChecksForUpdates = $0 }))
-                Spacer()
-                Button("Check Now…") {
-                    updateController.checkForUpdates()
-                }
-                .disabled(!updateController.canCheckForUpdates)
-            }
+            UpdateSettingsSection(updater: updater)
 
             Divider()
 

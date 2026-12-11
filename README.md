@@ -91,33 +91,56 @@ on every rebuild).
 
 The macOS app requires macOS 13 Ventura or later.
 
-**Releasing the macOS app (Developer ID, notarised, Sparkle updates):**
-
-Installed copies check for updates daily with [Sparkle](https://sparkle-project.org) (and on
-demand from Settings → Check Now…). The feed is `appcast.xml` attached to the latest GitHub
-release. `scripts/release.sh` does the rest:
+**Releasing the macOS app:**
 
 ```bash
-scripts/release.sh --notes notes.md            # build, sign, notarise, staple, appcast
-scripts/release.sh --notes notes.md --publish  # ...and create the GitHub release
+scripts/release-mac-update.sh
 ```
 
-One-time setup:
+Installed copies update themselves with [Sparkle](https://sparkle-project.org) from one fixed feed,
+`https://updates.markrwatts.com/claude-usage-monitor/appcast.xml`, and the newest copy is on the
+download page at `https://updates.markrwatts.com/` (LAN only for now). A downloaded update installs
+straight away and the app relaunches (a menu bar app rarely quits, so it doesn't wait for that), then
+shows What's New. Settings has the Check for Updates… button and the two automatic toggles.
+`Sources/ClaudeUsageMonitor/Updates/MacUpdater.swift` explains how. This follows
+`MAC-APP-UPDATES-PATTERN.md` and `APP-DEPLOY.md`, copied from macOS-SMB-Mounter. The script works in
+six steps:
 
-1. A **Developer ID Application** certificate in your login Keychain.
-2. An App Store Connect API key (Users and Access → Integrations → Keys) saved as
-   `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`, and `scripts/release.env` filled in
-   from `scripts/release.env.example`. That file is gitignored.
-3. Sparkle's EdDSA key pair: after one build, run
-   `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys`. It stores the private key in
-   your login Keychain and prints the public key; paste that into `SUPublicEDKey` in
-   `project.yml`. Back up the private key (`generate_keys -x <file>`): without it no update can
-   be signed for copies already installed.
+1. **Notes, approved first.** It drafts release notes from the pull requests merged since the last
+   `v*` tag that touched the macOS app, then waits for you: **y** publishes, **e** opens them in your
+   editor, anything else cancels. Nothing is built before you approve. Unattended, pass
+   `NOTES_FILE=<file> NOTES_APPROVED=yes` with notes already approved.
+2. **Build.** `scripts/developer-id-mac.sh` builds the app with a `yyyyMMddHHmm` build number, signs
+   it with Developer ID, has Apple notarize it and staples the ticket.
+3. **Appcast.** The new zip and its notes join the last three releases in `build/mac-updates/`.
+   Sparkle's `generate_appcast` signs them with the update key and writes `appcast.xml`, with the
+   notes inside it.
+4. **Publish.** The folder is copied with rsync to `deploy@updates.markrwatts.com` (website-vm). The
+   download page picks it up within two minutes.
+5. **Tag.** The commit that was built is tagged `v<version>-<build>`, and the tag is pushed. The next
+   release's notes start there.
+6. **GitHub release.** A release is made for that tag, with the notes and the notarized zip attached.
 
-Before each release, bump `CFBundleShortVersionString` in `project.yml` and commit. The script
-refuses to run with uncommitted changes. `CFBundleVersion` is stamped at build time with the git
-commit count, so it only ever goes up, which is what Sparkle compares. The short hash is kept in a
-separate `GitRevision` key and shown in Settings.
+Once, before the first release:
+
+- A Developer ID Application certificate in the login Keychain.
+- The App Store Connect API key in `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`. Pass
+  `ASC_KEY_ID` and `ASC_ISSUER_ID` in the environment, or put them in `scripts/release.env`, copied
+  from `scripts/release.env.example`. That file is gitignored.
+- `~/.ssh/dockerapps_deploy_ed25519` for the upload, and `gh` signed in.
+
+The working copy has to be clean, because the notes and the tag describe `HEAD`. Release notes come
+from the pull requests' merge commits, so merge pull requests with merge commits, not squash.
+`NO_UPLOAD=1` stops after step 3, with no tag or release. To release a new version, bump
+`MARKETING_VERSION` in `project.yml`. The build number is the release time, so it never needs editing.
+
+The update key is the shared updates.markrwatts.com key: its public half is `SPARKLE_PUBLIC_ED_KEY` in
+`project.yml`, and its private half is the default Sparkle key in the login Keychain of the Mac that
+makes releases. Without that key, installed copies will never accept another update.
+
+A copy from before the first release (2.1 or earlier, or a local build) has no working updater: install
+the first release by hand. After that, each release arrives on its own. Debug builds don't update
+themselves.
 
 **iOS app + widget:**
 
