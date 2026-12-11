@@ -28,8 +28,13 @@ public enum UsageAPIClient {
         return decoder
     }()
 
-    private static func request(path: String, cookieHeader: String) -> URLRequest {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+    private static func request(
+        path: String, query: [URLQueryItem] = [], cookieHeader: String
+    ) -> URLRequest {
+        var components = URLComponents(
+            url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if !query.isEmpty { components.queryItems = query }
+        var request = URLRequest(url: components.url!)
         request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         // The default 60s timeout can outlast the widget extension's background execution
@@ -68,6 +73,12 @@ public enum UsageAPIClient {
         let data = try await send(
             request(
                 path: "organizations/\(credential.organizationId)/usage",
+                // As claude.ai's Usage page asks: `pace` adds the on-track headline and
+                // `cedar_ember` the limit resets; both are null without them.
+                query: [
+                    URLQueryItem(name: "pace", value: "1"),
+                    URLQueryItem(name: "cedar_ember", value: "1"),
+                ],
                 cookieHeader: credential.cookieHeader))
         do {
             return try jsonDecoder.decode(UsageResponse.self, from: data)

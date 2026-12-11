@@ -39,3 +39,33 @@ struct UsageBarRow: View {
         }
     }
 }
+
+/// One product's share of the weekly limit, indented under the weekly bar as claude.ai's
+/// Usage page lays it out (Claude Code, Chats, Cowork).
+struct UsageSubRow: View {
+    let title: String
+    let percent: Double
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(title)
+                .font(.system(size: 14))
+                .frame(width: 96, alignment: .leading)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color.secondary.opacity(0.2))
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color.accentColor.opacity(0.8))
+                        .frame(width: geo.size.width * CGFloat(min(max(percent, 0), 100)) / 100)
+                }
+            }
+            .frame(height: 5)
+            Text("\(Int(percent.rounded()))%")
+                .font(.system(size: 14))
+                .foregroundStyle(.secondary)
+                .frame(width: 40, alignment: .trailing)
+        }
+        .padding(.leading, 12)
+    }
+}

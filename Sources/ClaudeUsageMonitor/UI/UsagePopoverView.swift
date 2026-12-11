@@ -31,6 +31,13 @@ struct UsagePopoverView: View {
                 .foregroundColor(.secondary)
             }
 
+            if let paceTitle = store.paceTitle {
+                Text(paceTitle)
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             VStack(alignment: .leading, spacing: 6) {
                 UsageBarRow(
                     title: "5-Hour Session",
@@ -45,16 +52,19 @@ struct UsagePopoverView: View {
                 }
             }
 
-            UsageBarRow(
-                title: "Weekly (All Models)",
-                percent: store.sevenDayPercent,
-                subtitle: UsageFormatting.resetsSubtitle(store.sevenDayResetsAt))
+            WeeklyUsageRows(store: store)
 
             if let fablePercent = store.fableWeeklyPercent {
                 UsageBarRow(
                     title: "Weekly (Fable)",
                     percent: fablePercent,
-                    subtitle: UsageFormatting.resetsSubtitle(store.fableWeeklyResetsAt))
+                    subtitle: UsageFormatting.fableSubtitle(
+                        allowancePercent: store.fableAllowancePercent,
+                        resetsAt: store.fableWeeklyResetsAt))
+            }
+
+            if let limitResets = store.limitResets {
+                LimitResetsRow(summary: limitResets)
             }
 
             UsageBarRow(

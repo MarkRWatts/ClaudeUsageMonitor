@@ -41,15 +41,23 @@ struct SettingsView: View {
                         title: "5-Hour Session",
                         percent: store.fiveHourPercent,
                         subtitle: UsageFormatting.resetsSubtitle(store.fiveHourResetsAt))
-                    UsageBarRow(
-                        title: "Weekly (All Models)",
-                        percent: store.sevenDayPercent,
-                        subtitle: UsageFormatting.resetsSubtitle(store.sevenDayResetsAt))
+                    if let paceTitle = store.paceTitle {
+                        Text(paceTitle)
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    WeeklyUsageRows(store: store)
                     if let fablePercent = store.fableWeeklyPercent {
                         UsageBarRow(
                             title: "Weekly (Fable)",
                             percent: fablePercent,
-                            subtitle: UsageFormatting.resetsSubtitle(store.fableWeeklyResetsAt))
+                            subtitle: UsageFormatting.fableSubtitle(
+                                allowancePercent: store.fableAllowancePercent,
+                                resetsAt: store.fableWeeklyResetsAt))
+                    }
+                    if let limitResets = store.limitResets {
+                        LimitResetsRow(summary: limitResets)
                     }
                     UsageBarRow(
                         title: "Usage Credits",

@@ -11,6 +11,21 @@ public enum UsageFormatting {
         return first == last ? first : "\(first) – \(last)"
     }
 
+    /// "Up to 50% of your weekly limit · Resets Mon at 10:00 PM", as claude.ai words Fable's row.
+    public static func fableSubtitle(allowancePercent: Double?, resetsAt: Date?) -> String {
+        guard let allowancePercent else { return resetsSubtitle(resetsAt) }
+        return "Up to \(Int(allowancePercent.rounded()))% of your weekly limit · "
+            + resetsSubtitle(resetsAt)
+    }
+
+    /// "2 available · expire 9 Mar 2027" for the limit resets the account holds.
+    public static func limitResetsSubtitle(_ summary: LimitResetSummary) -> String {
+        let count = "\(summary.available) available"
+        guard let expiresAt = summary.expiresAt else { return count }
+        let verb = summary.available == 1 ? "expires" : "expire"
+        return "\(count) · \(verb) \(expiresAt.formatted(date: .abbreviated, time: .omitted))"
+    }
+
     public static func resetsSubtitle(_ date: Date?) -> String {
         guard let date else { return "—" }
         let formatter = DateFormatter()
